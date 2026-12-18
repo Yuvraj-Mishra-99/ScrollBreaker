@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Monochrome status-bar silhouette: a leaf with a stem. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2 C17.5,4 20.5,9 19,16 C13,18 7,14.5 6.2,9 C5.8,6 8.5,3 12,2 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,22 L11.4,13.8 L12.9,14.9 L6.5,23.1 Z" />
+</vector>

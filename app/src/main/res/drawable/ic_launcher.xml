@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rounded ink tile -->
+    <path
+        android:fillColor="#0B1410"
+        android:pathData="M26,6 L82,6 C93.05,6 102,14.95 102,26 L102,82 C102,93.05 93.05,102 82,102 L26,102 C14.95,102 6,93.05 6,82 L6,26 C6,14.95 14.95,6 26,6 Z" />
+    <!-- Broken scroll / leaf mark -->
+    <path
+        android:fillColor="#B8F28C"
+        android:pathData="M54,24 C75,28 86,47 82,69 C60,76 40,65 36,47 C34,36 43,26 54,24 Z" />
+    <path
+        android:fillColor="#0B1410"
+        android:pathData="M54,32 C53,48 51,58 45,68 L49,71 C56,60 58,48 59,33 Z" />
+    <path
+        android:fillColor="#0B1410"
+        android:pathData="M46,58 C50,55 56,54 61,55 L61,58 C56,58 51,60 47,63 Z" />
+</vector>
