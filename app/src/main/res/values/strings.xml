@@ -2,5 +2,6 @@
 <resources>
     <string name="app_name">ScrollBreaker</string>
     <string name="accessibility_service_label">ScrollBreaker</string>
-    <string name="accessibility_service_description">ScrollBreaker uses accessibility only to notice which app is in the foreground, so it can show the Instagram lock screen at the right moment. It never reads, stores, or shares screen content.</string>
+    <string name="accessibility_service_description">ScrollBreaker uses accessibility only to notice when Instagram is in the foreground, so it can show the lock screen at the right moment. It never reads, stores, or shares screen content.</string>
+    <string name="widget_label">ScrollBreaker</string>
 </resources>

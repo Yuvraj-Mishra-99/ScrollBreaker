@@ -7,7 +7,7 @@ data class LockUiState(
     val nudge: String = "",
 )
 
-/** Nudges rotate every 30 seconds so a long cooldown never feels static. */
+/** Nudges rotate periodically so a long cooldown never feels static. */
 object LockNudges {
     private val lines = listOf(
         "The feed will survive without you for fifteen minutes.",

@@ -43,23 +43,23 @@ class TrackInstagramSessionUseCaseTest {
         time.nowElapsed += 20_000L
         useCase(0L, isForeground = false)
 
-        time.nowElapsed += 20_000L
+        time.nowElapsed += 170_000L
         useCase(0L, isForeground = false)
 
-        time.nowElapsed += 9_000L // 29 seconds off in total
+        time.nowElapsed += 9_000L // 179 seconds since the exit was observed
         val resumed = useCase(10L, isForeground = true)
 
         assertEquals(10 * 60_000L + 10L, resumed.sessionMillis)
     }
 
     @Test
-    fun `thirty seconds off resets the sitting`() = runTest {
+    fun `three minutes off resets the sitting`() = runTest {
         useCase(10 * 60_000L, isForeground = true)
 
         time.nowElapsed += 20_000L
         useCase(0L, isForeground = false)
 
-        time.nowElapsed += 30_000L
+        time.nowElapsed += 180_000L
         useCase(0L, isForeground = false)
         assertEquals(0L, sessions.current().sessionMillis)
 

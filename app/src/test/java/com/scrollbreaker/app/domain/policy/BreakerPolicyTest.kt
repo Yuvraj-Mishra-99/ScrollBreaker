@@ -16,7 +16,7 @@ class BreakerPolicyTest {
     }
 
     @Test
-    fun `leaving Instagram for thirty seconds resets the sitting`() {
-        assertEquals(30_000L, BreakerPolicy.SESSION_RESET_GRACE_MILLIS)
+    fun `leaving Instagram for three minutes resets the sitting`() {
+        assertEquals(180_000L, BreakerPolicy.SESSION_RESET_GRACE_MILLIS)
     }
 }

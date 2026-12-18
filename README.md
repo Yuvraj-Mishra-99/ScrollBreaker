@@ -33,7 +33,7 @@ ScrollBreaker enforces a **continuous-sitting** rule instead of a daily budget:
 > **15 minutes in a row on Instagram → a 15-minute full-screen lock.**
 
 The lock covers Instagram, consumes back presses, and lifts automatically at `0:00`. Leave
-Instagram for 30 seconds and the sitting resets; come back sooner and it resumes. The result
+Instagram for 3 minutes and the sitting resets; come back sooner and it resumes. The result
 is a rolling cooldown that interrupts the loop at the moment it is happening, without a
 "five more minutes" button to negotiate with.
 
@@ -42,9 +42,14 @@ is a rolling cooldown that interrupts the loop at the moment it is happening, wi
 ## Core Features
 
 - **Continuous session tracking** for `com.instagram.android`, with an automatic reset
-  after 30 seconds away.
+  after 3 minutes away.
 - **Full-screen, un-dismissible lock overlay** with a live countdown, drawn over Instagram
   through `WindowManager`; back is swallowed and the window is focusable/touch-modal.
+- **"Why did I open this?" prompt** (toggle, on by default) with three quick answers -
+  Check a DM, Post something, Just bored - logged locally in Room and summarized in a
+  Today's Intent Breakdown card.
+- **Dark home-screen widget** showing today's Instagram time plus the live `Active` session
+  or `Locked` cooldown; tapping it opens the dashboard.
 - **Daily total usage and pickup count** on a dark, minimal dashboard, plus the current
   sitting or active cooldown timer.
 - **Opportunity Cost Card** that converts today's Instagram minutes into book pages unread,
@@ -61,7 +66,7 @@ is a rolling cooldown that interrupts the loop at the moment it is happening, wi
   - Internal components use `android:exported="false"`; the boot receiver still receives
     protected system broadcasts.
 - **Private by design**: no account, no server, no internet permission, no analytics.
-  Usage and settings stay in Room/DataStore on the device.
+  Usage, intent answers and settings stay in Room/DataStore on the device.
 
 ---
 
@@ -71,8 +76,8 @@ is a rolling cooldown that interrupts the loop at the moment it is happening, wi
 
 - Kotlin 2.0, Coroutines & Flow
 - Jetpack Compose + Material 3 (dark-first)
-- Room (daily aggregates + cooldown ledger) and Preferences DataStore
-- `UsageStatsManager`, `AccessibilityService`, `WindowManager` overlay
+- Room (daily aggregates, cooldown ledger, intent log) and Preferences DataStore
+- `UsageStatsManager`, `AccessibilityService`, `WindowManager` overlay, AppWidgetProvider
 - Manual dependency injection, Gradle 8.10.2, AGP 8.7.3
 
 **Architecture**: MVVM at the UI edge with Clean Architecture in the middle.
@@ -122,11 +127,12 @@ ScrollBreaker/
       │  ├─ repository/             Contracts
       │  └─ usecase/                Session tracking, reconcile, dashboard insights
       ├─ data/
-      │  ├─ local/                  Room v3 entities/DAOs/DB, DataStore keys
+      │  ├─ local/                  Room v4 entities/DAOs/DB, DataStore keys
       │  ├─ repository/             Room + DataStore implementations
       │  └─ platform/               UsageStats tracker, foreground signal
       ├─ service/                   Monitor, lock overlay, accessibility, boot, notifications
-      ├─ ui/                        Theme, dashboard, setup, lock, shared components
+      ├─ widget/                    Home-screen AppWidgetProvider + RemoteViews renderer
+      ├─ ui/                        Theme, dashboard, setup, lock, intent prompt, components
       ├─ MainActivity.kt
       └─ ScrollBreakerApp.kt
 ```
@@ -196,7 +202,7 @@ The in-app **Protection setup** screen links directly to each setting.
 
 - Optional custom time limits (per-sitting and per-day)
 - Multi-app support for other infinite-scroll feeds
-- Home screen widget for today's session and lock status
+- Weekly trend insights and a CSV export of local usage
 
 ---
 

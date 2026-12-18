@@ -71,6 +71,7 @@ fun DashboardScreen(container: AppContainer, onOpenSetup: () -> Unit) {
         state = state,
         onOpenSetup = onOpenSetup,
         onMonitoringChange = viewModel::setMonitoringEnabled,
+        onIntentPromptChange = viewModel::setIntentPromptEnabled,
     )
 }
 
@@ -79,6 +80,7 @@ private fun DashboardContent(
     state: DashboardUiState,
     onOpenSetup: () -> Unit,
     onMonitoringChange: (Boolean) -> Unit,
+    onIntentPromptChange: (Boolean) -> Unit,
 ) {
     val data = state.data
     val today = data.today
@@ -124,6 +126,14 @@ private fun DashboardContent(
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+
+        item {
+            IntentBreakdownCard(
+                summary = data.intentSummary,
+                promptEnabled = data.settings.intentPromptEnabled,
+                onPromptChange = onIntentPromptChange,
+            )
         }
 
         item { OpportunityCostCard(cost = data.opportunityCost) }

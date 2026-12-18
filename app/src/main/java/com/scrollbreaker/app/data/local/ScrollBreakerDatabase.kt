@@ -8,13 +8,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [UsageDayEntity::class, LockSessionEntity::class],
-    version = 3,
+    entities = [UsageDayEntity::class, LockSessionEntity::class, IntentEventEntity::class],
+    version = 4,
     exportSchema = true,
 )
 abstract class ScrollBreakerDatabase : RoomDatabase() {
     abstract fun usageDayDao(): UsageDayDao
     abstract fun lockSessionDao(): LockSessionDao
+    abstract fun intentEventDao(): IntentEventDao
 
     companion object {
         /**
@@ -77,6 +78,21 @@ abstract class ScrollBreakerDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v1.1.0 adds the local intent log used by the "Why did I open Instagram?"
+         * prompt. No existing data is touched.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `intent_events` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `reason` TEXT NOT NULL, `occurredAt` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_intent_events_occurredAt` ON `intent_events` (`occurredAt`)",
+                )
+            }
+        }
+
         @Volatile
         private var instance: ScrollBreakerDatabase? = null
 
@@ -87,7 +103,7 @@ abstract class ScrollBreakerDatabase : RoomDatabase() {
                     ScrollBreakerDatabase::class.java,
                     "scrollbreaker.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

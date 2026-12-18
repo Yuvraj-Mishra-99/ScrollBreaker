@@ -20,8 +20,10 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -44,6 +46,8 @@ import com.scrollbreaker.app.core.PermissionSnapshot
 import com.scrollbreaker.app.core.formatClock
 import com.scrollbreaker.app.core.formatDuration
 import com.scrollbreaker.app.domain.model.DashboardData
+import com.scrollbreaker.app.domain.model.IntentDaySummary
+import com.scrollbreaker.app.domain.model.IntentReason
 import com.scrollbreaker.app.domain.model.OpportunityCost
 import com.scrollbreaker.app.ui.components.ProgressRing
 import com.scrollbreaker.app.ui.theme.AcidGreen
@@ -51,6 +55,7 @@ import com.scrollbreaker.app.ui.theme.Bone
 import com.scrollbreaker.app.ui.theme.Ember
 import com.scrollbreaker.app.ui.theme.Ink
 import com.scrollbreaker.app.ui.theme.Sage
+import com.scrollbreaker.app.ui.theme.SoftSky
 import com.scrollbreaker.app.ui.theme.WarmAmber
 
 /**
@@ -266,7 +271,7 @@ fun SessionCard(data: DashboardData) {
                 text = if (locked) {
                     "Unlocks automatically at 0:00."
                 } else {
-                    "Exit Instagram for 30 seconds to reset this sitting."
+                    "Exit Instagram for 3 minutes to reset this sitting."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = Sage,
@@ -276,9 +281,130 @@ fun SessionCard(data: DashboardData) {
     }
 }
 
+/**
+ * Today's "Why did I open Instagram?" answers plus the toggle that enables the prompt.
+ * Logged locally in Room; nothing leaves the device.
+ */
 @Composable
-fun StatTile(
-    icon: ImageVector,
+fun IntentBreakdownCard(
+    summary: IntentDaySummary,
+    promptEnabled: Boolean,
+    onPromptChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(AcidGreen.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.TouchApp,
+                        contentDescription = null,
+                        tint = AcidGreen,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Ask Why I Opened Instagram",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = Bone,
+                    )
+                    Text(
+                        text = if (promptEnabled) {
+                            "Quick prompt when a new session starts"
+                        } else {
+                            "Prompt is off"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Sage,
+                    )
+                }
+                Switch(
+                    checked = promptEnabled,
+                    onCheckedChange = onPromptChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Ink,
+                        checkedTrackColor = AcidGreen,
+                        uncheckedThumbColor = Sage,
+                        uncheckedTrackColor = Color.White.copy(alpha = 0.08f),
+                        uncheckedBorderColor = Color.Transparent,
+                    ),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "TODAY'S INTENT BREAKDOWN",
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
+                color = Sage,
+            )
+            Spacer(Modifier.height(8.dp))
+
+            if (summary.total == 0) {
+                Text(
+                    text = "No intent logged yet today.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Sage,
+                )
+            } else {
+                Text(
+                    text = "Opened ${summary.total} times today",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Bone,
+                )
+                Spacer(Modifier.height(6.dp))
+                summary.ranked().forEach { (reason, count) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(intentColor(reason)),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = reason.label,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Bone,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = "${count}×",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = AcidGreen,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun intentColor(reason: IntentReason): Color = when (reason) {
+    IntentReason.CHECK_DM -> SoftSky
+    IntentReason.POST_SOMETHING -> WarmAmber
+    IntentReason.JUST_BORED -> Ember
+}
+
+@Composable
+fun StatTile(    icon: ImageVector,
     value: String,
     label: String,
     accent: Color,

@@ -37,8 +37,10 @@ class SettingsRepositoryImpl(
 
 private fun Preferences.toSettings(): BreakerSettings = BreakerSettings(
     monitoringEnabled = this[SettingsKeys.MONITORING_ENABLED] ?: true,
+    intentPromptEnabled = this[SettingsKeys.INTENT_PROMPT_ENABLED] ?: true,
 )
 
 private fun MutablePreferences.writeSettings(settings: BreakerSettings) {
     this[SettingsKeys.MONITORING_ENABLED] = settings.monitoringEnabled
+    this[SettingsKeys.INTENT_PROMPT_ENABLED] = settings.intentPromptEnabled
 }

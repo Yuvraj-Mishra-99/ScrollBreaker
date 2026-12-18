@@ -136,6 +136,7 @@ class UsageMonitorService : Service() {
             }
 
             updateNotification(tick.isForeground, now)
+            container.widgetUpdater.updateAll()
             delay(
                 when {
                     activeLockAtPoll != null -> LOCKED_POLL_MILLIS

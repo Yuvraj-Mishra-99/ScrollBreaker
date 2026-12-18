@@ -9,10 +9,12 @@ import com.scrollbreaker.app.data.local.sessionDataStore
 import com.scrollbreaker.app.data.local.settingsDataStore
 import com.scrollbreaker.app.data.platform.UsageForegroundSignal
 import com.scrollbreaker.app.data.repository.LockRepositoryImpl
+import com.scrollbreaker.app.data.repository.IntentRepositoryImpl
 import com.scrollbreaker.app.data.repository.SessionStateRepositoryImpl
 import com.scrollbreaker.app.data.repository.SettingsRepositoryImpl
 import com.scrollbreaker.app.data.repository.StatsRepositoryImpl
 import com.scrollbreaker.app.domain.repository.LockRepository
+import com.scrollbreaker.app.domain.repository.IntentRepository
 import com.scrollbreaker.app.domain.repository.SessionStateRepository
 import com.scrollbreaker.app.domain.repository.SettingsRepository
 import com.scrollbreaker.app.domain.repository.StatsRepository
@@ -24,6 +26,7 @@ import com.scrollbreaker.app.domain.usecase.TrackInstagramSessionUseCase
 import com.scrollbreaker.app.service.InstagramAccessibilityService
 import com.scrollbreaker.app.service.MonitoringServiceManager
 import com.scrollbreaker.app.service.NotificationHelper
+import com.scrollbreaker.app.widget.ScrollBreakerWidgetUpdater
 
 /**
  * Manual dependency injection. One graph per process, created by
@@ -49,9 +52,20 @@ class AppContainer(context: Context) {
 
     val lockRepository: LockRepository = LockRepositoryImpl(database, timeProvider)
 
+    val intentRepository: IntentRepository =
+        IntentRepositoryImpl(database.intentEventDao(), timeProvider)
+
     val permissionChecker = PermissionChecker(
         context = appContext,
         accessibilityServiceClass = InstagramAccessibilityService::class.java,
+    )
+
+    val widgetUpdater = ScrollBreakerWidgetUpdater(
+        context = appContext,
+        statsRepository = statsRepository,
+        lockRepository = lockRepository,
+        sessionStateRepository = sessionStateRepository,
+        timeProvider = timeProvider,
     )
 
     val usageForegroundSignal = UsageForegroundSignal()
@@ -81,6 +95,7 @@ class AppContainer(context: Context) {
         settingsRepository = settingsRepository,
         lockRepository = lockRepository,
         sessionStateRepository = sessionStateRepository,
+        intentRepository = intentRepository,
         timeProvider = timeProvider,
         computeOpportunityCost = computeOpportunityCost,
     )

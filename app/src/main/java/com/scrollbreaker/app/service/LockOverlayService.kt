@@ -61,6 +61,7 @@ class LockOverlayService : Service() {
     private var completing = false
     private var lastNotificationAt = 0L
     private var lastTouchAt = 0L
+    private var lastWidgetAt = 0L
     private var overlayPermissionNotified = false
 
     private val uiState = MutableStateFlow(LockUiState())
@@ -139,6 +140,11 @@ class LockOverlayService : Service() {
         if (nowElapsed - lastNotificationAt > 30_000L) {
             lastNotificationAt = nowElapsed
             container.notificationHelper.updateLockNotification(remaining)
+        }
+
+        if (nowElapsed - lastWidgetAt >= 15_000L) {
+            lastWidgetAt = nowElapsed
+            scope.launch { container.widgetUpdater.updateAll() }
         }
     }
 

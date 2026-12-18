@@ -3,6 +3,7 @@ package com.scrollbreaker.app.domain.model
 /** User-controlled settings, persisted in DataStore. */
 data class BreakerSettings(
     val monitoringEnabled: Boolean = true,
+    val intentPromptEnabled: Boolean = true,
 )
 
 /**

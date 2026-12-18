@@ -12,7 +12,7 @@ import com.scrollbreaker.app.domain.repository.SessionStateRepository
  * Tracks one continuous Instagram sitting.
  *
  * Foreground milliseconds accumulate while Instagram is open. When Instagram leaves
- * the foreground the clock pauses; if it stays away for 30 seconds the sitting resets
+ * the foreground the clock pauses; if it stays away for 3 minutes the sitting resets
  * to zero. Hitting 15 minutes starts a 15-minute lock and clears the sitting.
  *
  * Durations are monotonic. The wall clock is only used for the human-readable ledger.

@@ -2,9 +2,11 @@ package com.scrollbreaker.app.domain.usecase
 
 import com.scrollbreaker.app.core.TimeProvider
 import com.scrollbreaker.app.domain.model.DashboardData
+import com.scrollbreaker.app.domain.model.IntentDaySummary
 import com.scrollbreaker.app.domain.model.OpportunityCost
 import com.scrollbreaker.app.domain.policy.BreakerPolicy
 import com.scrollbreaker.app.domain.repository.LockRepository
+import com.scrollbreaker.app.domain.repository.IntentRepository
 import com.scrollbreaker.app.domain.repository.SessionStateRepository
 import com.scrollbreaker.app.domain.repository.SettingsRepository
 import com.scrollbreaker.app.domain.repository.StatsRepository
@@ -37,6 +39,7 @@ class ObserveDashboardUseCase(
     private val settingsRepository: SettingsRepository,
     private val lockRepository: LockRepository,
     private val sessionStateRepository: SessionStateRepository,
+    private val intentRepository: IntentRepository,
     private val timeProvider: TimeProvider,
     private val computeOpportunityCost: ComputeOpportunityCostUseCase,
 ) {
@@ -53,7 +56,7 @@ class ObserveDashboardUseCase(
             .distinctUntilChanged()
 
         return todayFlow.flatMapLatest { today: LocalDate ->
-            combine(
+            val core = combine(
                 statsRepository.observeDay(today),
                 settingsRepository.settings,
                 lockRepository.observeActiveLock(),
@@ -65,10 +68,14 @@ class ObserveDashboardUseCase(
                     settings = settings,
                     activeLock = activeLock,
                     opportunityCost = computeOpportunityCost(day.instagramSeconds),
+                    intentSummary = IntentDaySummary(),
                     sessionMillis = session.sessionMillis,
                     sessionLimitMillis = BreakerPolicy.SESSION_LIMIT_MILLIS,
                     nowElapsedMillis = timeProvider.elapsedRealtime(),
                 )
+            }
+            combine(core, intentRepository.observeDay(today)) { data, intents ->
+                data.copy(intentSummary = intents)
             }
         }
     }

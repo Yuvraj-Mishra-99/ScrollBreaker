@@ -19,6 +19,7 @@ val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(
 
 object SettingsKeys {
     val MONITORING_ENABLED = booleanPreferencesKey("monitoring_enabled")
+    val INTENT_PROMPT_ENABLED = booleanPreferencesKey("intent_prompt_enabled")
 }
 
 object SessionKeys {

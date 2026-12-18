@@ -63,6 +63,10 @@ class DashboardViewModel(
         }
     }
 
+    fun setIntentPromptEnabled(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.update { it.copy(intentPromptEnabled = enabled) }
+    }
+
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
